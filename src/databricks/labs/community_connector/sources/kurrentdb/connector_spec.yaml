@@ -1,0 +1,68 @@
+# KurrentDB Community Connector Spec
+# This file defines the specification for the connector including
+# connection parameters and allowlist options.
+
+# ============================================================================
+# Connection Parameters
+# These are provided when creating the Unity Catalog connection.
+# ============================================================================
+display_name: KurrentDB
+connection:
+  parameters:
+    - name: host
+      type: string
+      required: true
+      description: >
+        Host of the KurrentDB Arrow Flight SQL endpoint, without scheme or
+        port (e.g. '<cluster-id>.mesdb.eventstore.cloud' for KurrentDB Cloud,
+        or a self-hosted hostname). Requires KurrentDB v26.1 or later.
+    - name: port
+      type: string
+      required: false
+      description: >
+        Flight SQL port. Defaults to '2113'.
+    - name: username
+      type: string
+      required: true
+      description: >
+        KurrentDB username. Reading the global event log requires an admin
+        user on KurrentDB v26.x.
+    - name: password
+      type: string
+      required: true
+      description: >
+        Password for the KurrentDB user. Store as a Databricks secret rather
+        than inline.
+    - name: use_tls
+      type: string
+      required: false
+      description: >
+        Whether to connect over TLS ('true'/'false'). Defaults to 'true'
+        (KurrentDB Flight SQL is TLS-by-default). Set to 'false' only for a
+        plaintext local cluster.
+    - name: tls_skip_verify
+      type: string
+      required: false
+      description: >
+        Skip TLS certificate verification ('true'/'false'). Defaults to
+        'false'. Use only for development clusters with self-signed
+        certificates; prefer trusting the CA in production.
+    - name: categories
+      type: string
+      required: false
+      description: >
+        Optional comma-separated list of KurrentDB categories to expose as
+        tables. When omitted, the connector auto-discovers categories via
+        SELECT DISTINCT category FROM kdb.records.
+    - name: query_timeout_seconds
+      type: string
+      required: false
+      description: >
+        Per-query gRPC deadline in seconds (best-effort). Defaults to '300'.
+
+# ============================================================================
+# External Options Allowlist
+# These table-specific options must be included in the externalOptionsAllowList
+# parameter of the UC connection to allow them to be passed through.
+# ============================================================================
+external_options_allowlist: "max_records_per_batch,start_position"
